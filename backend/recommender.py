@@ -1,4 +1,6 @@
 import ast
+import shutil
+import zipfile
 from pathlib import Path
 
 import pandas as pd
@@ -10,6 +12,35 @@ from nltk.stem.porter import PorterStemmer
 DATA_DIR = Path(__file__).parent / "data"
 MOVIES_FILE = DATA_DIR / "tmdb_5000_movies.csv"
 CREDITS_FILE = DATA_DIR / "tmdb_5000_credits.csv"
+
+
+def extract_dataset_if_needed():
+    """Extract the two required CSVs from a ZIP stored in backend/data."""
+    if MOVIES_FILE.exists() and CREDITS_FILE.exists():
+        return
+
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    required = {
+        "tmdb_5000_movies.csv": MOVIES_FILE,
+        "tmdb_5000_credits.csv": CREDITS_FILE,
+    }
+
+    for archive_path in DATA_DIR.glob("*.zip"):
+        try:
+            with zipfile.ZipFile(archive_path) as archive:
+                members = {Path(name).name.lower(): name for name in archive.namelist() if not name.endswith("/")}
+                for filename, destination in required.items():
+                    if destination.exists():
+                        continue
+                    member_name = members.get(filename.lower())
+                    if member_name:
+                        with archive.open(member_name) as source, destination.open("wb") as target:
+                            shutil.copyfileobj(source, target)
+        except (zipfile.BadZipFile, OSError) as exc:
+            print(f"Could not read dataset archive {archive_path.name}: {exc}")
+
+        if MOVIES_FILE.exists() and CREDITS_FILE.exists():
+            return
 
 
 def parse_names(value):
@@ -56,8 +87,14 @@ class MovieRecommender:
         self.similarity = None
         self.stemmer = PorterStemmer()
 
+        extract_dataset_if_needed()
         if MOVIES_FILE.exists() and CREDITS_FILE.exists():
             self._load_data()
+        else:
+            print(
+                "Movie dataset not ready. Put a ZIP containing "
+                "tmdb_5000_movies.csv and tmdb_5000_credits.csv in backend/data."
+            )
 
     def _load_data(self):
         movies = pd.read_csv(MOVIES_FILE)

@@ -16,7 +16,7 @@ const movies: Movie[] = [
 ];
 const genres = ['All', 'Sci-Fi', 'Thriller', 'Action', 'Drama', 'Romance'];
 type Recommendation = { id: number; title: string; similarity: number }; 
-const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\\/+$/, '');
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
 export default function Home() {
   const [query, setQuery] = useState('');

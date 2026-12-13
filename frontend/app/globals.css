@@ -5,3 +5,6 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .pwa-install{position:fixed;right:20px;bottom:20px;z-index:12;border:1px solid #ffe0a0;border-radius:999px;padding:11px 16px;background:linear-gradient(115deg,#ffda8e,#e8b34e);color:#1b150b;font-size:12px;font-weight:700;box-shadow:0 8px 28px #0008;cursor:pointer}.pwa-install:hover{transform:translateY(-2px)}@media(max-width:760px){.pwa-install{bottom:78px;right:13px;padding:10px 13px}}
+
+/* Fix: keep the decorative glow transparent so poster background images remain visible. */
+.poster-glow{background:transparent!important}

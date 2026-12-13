@@ -1,107 +1,99 @@
-# Movie Recommendation System 🎬
+# CineVerse — Movie Recommendation System 🎬
 
-A **content-based movie recommendation system** built with Python. It recommends movies that are similar to a movie you like by comparing information such as genres, keywords, cast, director, and overview.
+A content-based movie recommendation system built with Python, Pandas, NLTK, and Scikit-learn. It recommends movies similar to a selected title using movie overviews, genres, keywords, cast, and director information.
 
-> **Project status:** The current version is a Jupyter/Google Colab notebook. An interactive web app can be added as a next step.
+The project includes the original Google Colab notebook, a FastAPI backend, and a Next.js frontend.
 
 ## How it works
 
-1. **Load the data** — read the movie metadata and credits CSV files.
-2. **Combine the datasets** — match movie information with its credits.
-3. **Prepare the features** — extract useful information such as genres, keywords, cast, director, and overview.
-4. **Build movie tags** — combine the selected information into a text representation for each movie.
-5. **Process the text** — use stemming to help group related word forms.
-6. **Vectorize the tags** — convert text into numerical features with `CountVectorizer`.
-7. **Measure similarity** — use cosine similarity to compare movies.
-8. **Recommend movies** — find and display movies most similar to the selected title.
+1. Load TMDB movie metadata and credits.
+2. Combine the two datasets using the movie title.
+3. Extract genres, keywords, top cast members, director, and overview.
+4. Combine these features into text tags and apply stemming.
+5. Convert tags into numerical vectors using `CountVectorizer`.
+6. Calculate cosine similarity and return similar movies through the API.
 
 ## Tech stack
 
-- **Python**
-- **Pandas** — data loading and preprocessing
-- **NumPy** — numerical operations
-- **NLTK** — text stemming
-- **Scikit-learn** — `CountVectorizer` and cosine similarity
-- **Google Colab / Jupyter Notebook** — development environment
+- **Python, Pandas, NumPy** — data processing
+- **NLTK** — stemming
+- **Scikit-learn** — text vectorization and cosine similarity
+- **FastAPI** — recommendation API
+- **Next.js** — web interface
+- **Render** — backend hosting
+- **Vercel** — frontend hosting
 
 ## Dataset
 
-This project uses the **TMDB 5000 Movie Dataset**, which includes movie metadata and credits.
+This project uses the **TMDB 5000 Movie Dataset** from Kaggle:
 
-- Dataset page: [TMDB 5000 Movie Dataset on Kaggle](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata)
+[TMDB 5000 Movie Dataset](https://www.kaggle.com/datasets/tmdb/tmdb-movie-metadata)
 
-Download the dataset and make sure both CSV files are available:
+The backend requires these two files:
+
 - `tmdb_5000_movies.csv`
 - `tmdb_5000_credits.csv`
 
-Please follow the dataset provider's terms and attribution requirements when using or redistributing the data. The dataset is not included in this repository.
+The repository contains the movie CSV and a ZIP archive in `backend/data/`. On backend startup, the code attempts to extract both required CSV files from a ZIP archive in that folder. The credits CSV does not need to be uploaded as a separate file if it is present inside the ZIP.
 
-## Run the notebook
+If you download the dataset yourself, keep the filenames exactly as listed above and place both CSV files in `backend/data/`.
 
-### Option 1: Google Colab
+Please follow the dataset provider's terms and attribution requirements. Dataset terms are separate from the license for this project's code.
 
-1. Open `movie_recommender_system.ipynb` from this repository.
-2. Open it in Google Colab.
-3. Upload the two dataset CSV files when prompted by the notebook, or update the file paths to match your setup.
-4. Run the cells **from top to bottom**.
-5. Use the recommendation function with a movie title that exists in the processed dataset.
+## Run the backend locally
 
-### Option 2: Run locally
+From the repository root:
 
-1. Clone or download this repository.
-   ```bash
-   git clone https://github.com/Vikram05-prog/movie-recommendation-system.git
-   cd movie-recommendation-system
-   ```
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn main:app --reload
+```
 
-2. Install the main Python dependencies:
-   ```bash
-   pip install pandas numpy scikit-learn nltk jupyter
-   ```
+Then open [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) to explore the API endpoints.
 
-3. Start Jupyter:
-   ```bash
-   jupyter notebook
-   ```
+The backend expects the dataset files in `backend/data/`, or a ZIP in that folder containing both required CSV files.
 
-4. Open `movie_recommender_system.ipynb`, ensure the two CSV files are available, adjust any Colab-specific upload or file-path cells, and run the notebook from top to bottom.
+## Deployment configuration
 
-> **Note:** The notebook was developed in Google Colab, so some file-upload cells may need to be changed before running it locally.
+For a Render Web Service connected to this repository:
+
+- **Root Directory:** `backend`
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
+
+The frontend is in `frontend/` and is intended to be deployed separately from the API.
+
+## Original notebook
+
+Open `movie_recommender_system.ipynb` in Google Colab or Jupyter to review the original model-building workflow. The notebook may require you to upload the two dataset CSV files or adjust the file paths before running it.
 
 ## Project structure
 
 ```text
 movie-recommendation-system/
+├── backend/
+│   ├── data/
+│   │   ├── README.md
+│   │   ├── archive (9).zip
+│   │   └── tmdb_5000_movies.csv
+│   ├── main.py
+│   ├── recommender.py
+│   └── requirements.txt
+├── frontend/
 ├── movie_recommender_system.ipynb
 └── README.md
 ```
 
-## What I learned
-
-- Cleaning and combining datasets with Pandas
-- Extracting and preparing text features
-- Applying stemming in a basic NLP workflow
-- Converting text into numerical vectors
-- Using cosine similarity for content-based recommendations
-- Building an end-to-end machine learning project in a notebook
-
-## Possible future improvements
-
-- Build an interactive interface with Streamlit.
-- Improve title matching and handle titles that are not found.
-- Display movie posters and additional movie details.
-- Add tests and a reproducible dependency file such as `requirements.txt`.
-- Deploy the application so users can try it online.
-
 ## Limitations
 
-- Recommendations depend on the metadata available in the dataset.
-- This is a **content-based** recommender; it does not learn from users' ratings or viewing history.
-- Results depend on the features and preprocessing choices used to represent each movie.
+- Recommendations depend on the available movie metadata and selected features.
+- This is a content-based system; it does not learn from user ratings or viewing history.
+- The backend may need memory/performance optimization depending on the hosting environment.
 
-## License
+## Code license
 
-The repository's code is licensed under the MIT License if the repository's `LICENSE` file specifies it. Dataset rights and terms are separate; refer to the dataset provider for those conditions.
+Refer to the repository's `LICENSE` file for the code license, if present. Dataset rights and terms are separate.
 
 ---
 

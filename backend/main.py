@@ -33,6 +33,13 @@ def health():
     return {"status": "ok", "data_ready": recommender.ready}
 
 
+@app.get("/movies/featured")
+def featured_movies(limit: int = Query(20, ge=1, le=25)):
+    if not recommender.ready:
+        raise HTTPException(status_code=503, detail="Movie dataset is not ready.")
+    return {"results": recommender.featured(limit=limit)}
+
+
 @app.get("/movies/search")
 def search_movies(q: str = Query(min_length=1, max_length=100), limit: int = Query(10, ge=1, le=25)):
     if not recommender.ready:

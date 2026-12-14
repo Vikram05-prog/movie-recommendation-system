@@ -102,7 +102,7 @@ class MovieRecommender:
 
         # The TMDB files both contain a title column; merge as in the original notebook.
         movies = movies.merge(credits, on="title", suffixes=("", "_credits"))
-        required = ["genres", "id", "keywords", "title", "overview", "cast", "crew"]
+        required = ["genres", "id", "keywords", "title", "overview", "cast", "crew", "release_date", "vote_average", "poster_path", "popularity"]
         missing = [column for column in required if column not in movies.columns]
         if missing:
             raise ValueError(f"Required TMDB columns are missing: {missing}")

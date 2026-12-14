@@ -8,3 +8,30 @@
 
 /* Fix: keep the decorative glow transparent so poster background images remain visible. */
 .poster-glow{background:transparent!important}
+
+
+/* Real poster artwork from the TMDB dataset */
+.poster { overflow: hidden; }
+.real-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  border-radius: inherit;
+}
+.poster-glow, .poster-top, .poster-title, .poster-year, .poster-view {
+  position: relative;
+  z-index: 1;
+}
+.real-modal-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.9;
+}
+.modal-art { position: relative; overflow: hidden; }
+.modal-art-label, .modal-art-title { position: relative; z-index: 1; }

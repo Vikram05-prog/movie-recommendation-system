@@ -117,7 +117,16 @@ class MovieRecommender:
             words = overview.split() + genres + keywords + cast + crew
             tags = " ".join(words).lower()
             tags = " ".join(self.stemmer.stem(word) for word in tags.split())
-            rows.append({"id": row["id"], "title": row["title"], "tags": tags})
+            rows.append({
+                "id": row["id"], "title": row["title"], "tags": tags,
+                "overview": overview, "genres": parse_names(row["genres"]),
+                "cast": parse_cast(row["cast"], limit=5),
+                "director": (parse_director(row["crew"]) or [""])[0],
+                "release_date": str(row.get("release_date", "") or ""),
+                "rating": float(row.get("vote_average", 0) or 0),
+                "poster_path": str(row.get("poster_path", "") or ""),
+                "popularity": float(row.get("popularity", 0) or 0),
+            })
 
         self.movies = pd.DataFrame(rows).dropna(subset=["title"]).drop_duplicates(subset=["title"]).reset_index(drop=True)
         self.vectorizer = CountVectorizer(max_features=5000, stop_words="english")
@@ -125,15 +134,31 @@ class MovieRecommender:
         self.similarity = cosine_similarity(vectors)
         self.ready = not self.movies.empty
 
+    def _public_movie(self, row):
+        release_date = str(row.get("release_date", "") or "")
+        return {
+            "id": int(row["id"]), "title": str(row["title"]),
+            "overview": str(row.get("overview", "") or ""),
+            "genres": row.get("genres", []) if isinstance(row.get("genres", []), list) else [],
+            "cast": row.get("cast", []) if isinstance(row.get("cast", []), list) else [],
+            "director": str(row.get("director", "") or ""),
+            "year": int(release_date[:4]) if len(release_date) >= 4 and release_date[:4].isdigit() else None,
+            "rating": round(float(row.get("rating", 0) or 0), 1),
+            "poster_path": str(row.get("poster_path", "") or ""),
+        }
+
+    def featured(self, limit=20):
+        if self.movies.empty:
+            return []
+        ranked = self.movies.sort_values(["popularity", "rating"], ascending=False)
+        return [self._public_movie(row) for _, row in ranked.head(limit).iterrows()]
+
     def search(self, query, limit=10):
         query_lower = query.strip().lower()
         if not query_lower:
             return []
         matches = self.movies[self.movies["title"].str.lower().str.contains(query_lower, regex=False, na=False)]
-        return [
-            {"id": int(row["id"]), "title": str(row["title"])}
-            for _, row in matches.head(limit).iterrows()
-        ]
+        return [self._public_movie(row) for _, row in matches.head(limit).iterrows()]
 
     def recommend(self, title, limit=5):
         exact_matches = self.movies.index[self.movies["title"].str.casefold() == title.strip().casefold()].tolist()

@@ -5,7 +5,7 @@ import { Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, CirclePlay, Cl
 
 type Movie = { id: number; title: string; year: number; genre: string; rating: string; art: string; tagline: string; synopsis: string; recap: string; posterPath?: string; cast?: string[]; director?: string; };
 const movies: Movie[] = [];
-const genres = ['All', 'Sci-Fi', 'Thriller', 'Action', 'Drama', 'Romance'];
+const genres = ['All', 'Action', 'Adventure', 'Animation', 'Comedy', 'Crime', 'Drama', 'Fantasy', 'Horror', 'Romance', 'Science Fiction', 'Thriller'];
 type Recommendation = { id: number; title: string; similarity: number };
 const mapApiMovie = (item: any): Movie => ({
   id: Number(item.id), title: String(item.title || 'Untitled'),
